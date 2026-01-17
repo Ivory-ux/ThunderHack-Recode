@@ -7,7 +7,6 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Identifier;
 import thunder.hack.ThunderHack;
 import thunder.hack.modules.client.SoundFX;
-import thunder.hack.modules.misc.ChatUtils;
 import thunder.hack.utility.Timer;
 import thunder.hack.utility.math.MathUtility;
 
@@ -154,10 +153,5 @@ public final class SoundManager {
 
     public void playSwipeOut() {
         playSound(SWIPEOUT_SOUNDEVENT);
-    }
-
-    public void playPmSound(ChatUtils.PMSound sound) {
-        if(sound == ChatUtils.PMSound.Custom) playSound(PM_SOUNDEVENT);
-        else ThunderHack.soundManager.playSound("pmsound");
     }
 }

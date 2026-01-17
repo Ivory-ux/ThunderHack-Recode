@@ -105,8 +105,7 @@ public abstract class MixinMinecraftClient {
 
     @Inject(method = "doItemPick", at = @At("HEAD"), cancellable = true)
     private void doItemPickHook(CallbackInfo ci) {
-        if (ModuleManager.middleClick.isEnabled() && ModuleManager.middleClick.antiPickUp.getValue())
-            ci.cancel();
+        // Anti pick up removed
     }
 
     @Inject(method = "setOverlay", at = @At("HEAD"))

@@ -29,7 +29,6 @@ public class CommandManager implements IManager {
         add(new BindCommand());
         add(new DrawCommand());
         add(new HelpCommand());
-        add(new NukerCommand());
         add(new EClipCommand());
         add(new HClipCommand());
         add(new LoginCommand());
@@ -41,7 +40,6 @@ public class CommandManager implements IManager {
         add(new ModuleCommand());
         add(new PrefixCommand());
         add(new SearchCommand());
-        add(new TrackerCommand());
         add(new DropAllCommand());
         add(new TreasureCommand());
         add(new WayPointCommand());
@@ -49,7 +47,6 @@ public class CommandManager implements IManager {
         add(new OpenFolderCommand());
         add(new ResetBindsCommand());
         add(new InvCleanerCommand());
-        add(new ChestStealerCommand());
         add(new GarbageCleanerCommand());
     }
 

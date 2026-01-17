@@ -165,6 +165,7 @@ public final class AimBot extends Module {
     }
 
     public void onRender3D(MatrixStack stack) {
+        if (ThunderHack.LOW_PERFORMANCE_MODE) return;
         if (mode.getValue() == Mode.AimAssist) {
             if (Float.isNaN(rotationYaw)) return;
             mc.player.setYaw((float) Render2DEngine.interpolate(mc.player.getYaw(), rotationYaw, assistAcceleration));

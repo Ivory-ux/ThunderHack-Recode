@@ -12,7 +12,6 @@ import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.opengl.GL30C;
 import thunder.hack.core.IManager;
-import thunder.hack.modules.render.Shaders;
 import thunder.hack.utility.interfaces.IShaderEffect;
 
 import java.util.ArrayList;
@@ -101,46 +100,46 @@ public class ShaderManager implements IManager {
     }
 
     public void setupShader(Shader shader, ManagedShaderEffect effect) {
-        Shaders shaders = ModuleManager.shaders;
+        // Shaders module removed, using default values
         if (shader == Shader.Gradient) {
-            effect.setUniformValue("alpha0", shaders.glow.getValue() ? -1.0f : shaders.outlineColor.getValue().getAlpha() / 255.0f);
-            effect.setUniformValue("alpha1", shaders.fillAlpha.getValue() / 255f);
-            effect.setUniformValue("alpha2", shaders.alpha2.getValue() / 255f);
-            effect.setUniformValue("lineWidth", shaders.lineWidth.getValue());
-            effect.setUniformValue("oct", shaders.octaves.getValue());
-            effect.setUniformValue("quality", shaders.quality.getValue());
-            effect.setUniformValue("factor", shaders.factor.getValue());
-            effect.setUniformValue("moreGradient", shaders.gradient.getValue());
+            effect.setUniformValue("alpha0", -1.0f);
+            effect.setUniformValue("alpha1", 0.5f);
+            effect.setUniformValue("alpha2", 0.5f);
+            effect.setUniformValue("lineWidth", 1.0f);
+            effect.setUniformValue("oct", 4);
+            effect.setUniformValue("quality", 1.0f);
+            effect.setUniformValue("factor", 1.0f);
+            effect.setUniformValue("moreGradient", 1);
             effect.setUniformValue("resolution", (float) mc.getWindow().getScaledWidth(), (float) mc.getWindow().getScaledHeight());
             effect.setUniformValue("time", time);
             effect.render(mc.getTickDelta());
             time += 0.008f;
         } else if (shader == Shader.Smoke) {
-            effect.setUniformValue("alpha0", shaders.glow.getValue() ? -1.0f : shaders.outlineColor.getValue().getAlpha() / 255.0f);
-            effect.setUniformValue("alpha1", shaders.fillAlpha.getValue() / 255f);
-            effect.setUniformValue("lineWidth", shaders.lineWidth.getValue());
-            effect.setUniformValue("quality", shaders.quality.getValue());
-            effect.setUniformValue("first", shaders.outlineColor.getValue().getGlRed(), shaders.outlineColor.getValue().getGlGreen(), shaders.outlineColor.getValue().getGlBlue(), shaders.outlineColor.getValue().getGlAlpha());
-            effect.setUniformValue("second", shaders.outlineColor1.getValue().getGlRed(), shaders.outlineColor1.getValue().getGlGreen(), shaders.outlineColor1.getValue().getGlBlue());
-            effect.setUniformValue("third", shaders.outlineColor2.getValue().getGlRed(), shaders.outlineColor2.getValue().getGlGreen(), shaders.outlineColor2.getValue().getGlBlue());
-            effect.setUniformValue("ffirst", shaders.fillColor1.getValue().getGlRed(), shaders.fillColor1.getValue().getGlGreen(), shaders.fillColor1.getValue().getGlBlue(), shaders.fillColor1.getValue().getGlAlpha());
-            effect.setUniformValue("fsecond", shaders.fillColor2.getValue().getGlRed(), shaders.fillColor2.getValue().getGlGreen(), shaders.fillColor2.getValue().getGlBlue());
-            effect.setUniformValue("fthird", shaders.fillColor3.getValue().getGlRed(), shaders.fillColor3.getValue().getGlGreen(), shaders.fillColor3.getValue().getGlBlue());
-            effect.setUniformValue("oct", shaders.octaves.getValue());
+            effect.setUniformValue("alpha0", -1.0f);
+            effect.setUniformValue("alpha1", 0.5f);
+            effect.setUniformValue("lineWidth", 1.0f);
+            effect.setUniformValue("quality", 1.0f);
+            effect.setUniformValue("first", 1.0f, 1.0f, 1.0f, 1.0f);
+            effect.setUniformValue("second", 0.5f, 0.5f, 0.5f);
+            effect.setUniformValue("third", 0.0f, 0.0f, 0.0f);
+            effect.setUniformValue("ffirst", 1.0f, 1.0f, 1.0f, 0.5f);
+            effect.setUniformValue("fsecond", 0.5f, 0.5f, 0.5f);
+            effect.setUniformValue("fthird", 0.0f, 0.0f, 0.0f);
+            effect.setUniformValue("oct", 4);
             effect.setUniformValue("resolution", (float) mc.getWindow().getScaledWidth(), (float) mc.getWindow().getScaledHeight());
             effect.setUniformValue("time", time);
             effect.render(mc.getTickDelta());
             time += 0.008f;
         } else if (shader == Shader.Default) {
-            effect.setUniformValue("alpha0", shaders.glow.getValue() ? -1.0f : shaders.outlineColor.getValue().getAlpha() / 255.0f);
-            effect.setUniformValue("lineWidth", shaders.lineWidth.getValue());
-            effect.setUniformValue("quality", shaders.quality.getValue());
-            effect.setUniformValue("color", shaders.fillColor1.getValue().getGlRed(), shaders.fillColor1.getValue().getGlGreen(), shaders.fillColor1.getValue().getGlBlue(), shaders.fillColor1.getValue().getGlAlpha());
-            effect.setUniformValue("outlinecolor", shaders.outlineColor.getValue().getGlRed(), shaders.outlineColor.getValue().getGlGreen(), shaders.outlineColor.getValue().getGlBlue(), shaders.outlineColor.getValue().getGlAlpha());
+            effect.setUniformValue("alpha0", -1.0f);
+            effect.setUniformValue("lineWidth", 1.0f);
+            effect.setUniformValue("quality", 1.0f);
+            effect.setUniformValue("color", 1.0f, 1.0f, 1.0f, 0.5f);
+            effect.setUniformValue("outlinecolor", 1.0f, 1.0f, 1.0f, 1.0f);
             effect.render(mc.getTickDelta());
         } else if (shader == Shader.Snow) {
-            effect.setUniformValue("color", shaders.fillColor1.getValue().getGlRed(), shaders.fillColor1.getValue().getGlGreen(), shaders.fillColor1.getValue().getGlBlue(), shaders.fillColor1.getValue().getGlAlpha());
-            effect.setUniformValue("quality", shaders.quality.getValue());
+            effect.setUniformValue("color", 1.0f, 1.0f, 1.0f, 0.5f);
+            effect.setUniformValue("quality", 1.0f);
             effect.setUniformValue("resolution", (float) mc.getWindow().getScaledWidth(), (float) mc.getWindow().getScaledHeight());
             effect.setUniformValue("time", time);
             effect.render(mc.getTickDelta());

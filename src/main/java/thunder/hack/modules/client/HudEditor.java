@@ -23,6 +23,13 @@ public final class HudEditor extends Module {
     public static final Setting<Float> blend = new Setting<>("Blend", 10f, 1f, 15f);
     public static final Setting<Float> outline = new Setting<>("Outline", 0.5f, 0f, 2.5f);
     public static final Setting<Float> glow1 = new Setting<>("Glow", 0.5f, 0f, 1f);
+    public static final Setting<ColorSetting> gradient1 = new Setting<>("Gradient1", new ColorSetting(new Color(0xFF000000, true).getRGB()));
+    public static final Setting<ColorSetting> gradient2 = new Setting<>("Gradient2", new ColorSetting(new Color(0xFFFFFFFF, true).getRGB()));
+    public static final Setting<Boolean> useGradient = new Setting<>("UseGradient", false);
+    public static final Setting<Float> gradientBlend = new Setting<>("GradientBlend", 0.5f, 0f, 1f, v -> useGradient.getValue());
+    public static final Setting<GradientType> gradientType = new Setting<>("GradientType", GradientType.Linear, v -> useGradient.getValue());
+    public static final Setting<ColorSetting> gradient3 = new Setting<>("Gradient3", new ColorSetting(new Color(0xFFFF0000, true).getRGB()), v -> useGradient.getValue() && gradientType.getValue() == GradientType.TriColor);
+    public static final Setting<Float> gradientAngle = new Setting<>("GradientAngle", 0f, 0f, 360f, v -> useGradient.getValue() && gradientType.getValue() == GradientType.Linear);
 
 
     public HudEditor() {
@@ -51,5 +58,9 @@ public final class HudEditor extends Module {
 
     public enum ArrowsStyle {
         Default, New
+    }
+
+    public enum GradientType {
+        Linear, Radial, TriColor
     }
 }

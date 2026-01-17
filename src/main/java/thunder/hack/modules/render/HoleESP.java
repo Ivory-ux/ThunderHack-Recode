@@ -5,6 +5,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import org.jetbrains.annotations.NotNull;
+import thunder.hack.ThunderHack;
 import thunder.hack.modules.Module;
 import thunder.hack.setting.Setting;
 import thunder.hack.setting.impl.ColorSetting;
@@ -54,6 +55,7 @@ public class HoleESP extends Module {
 
     @Override
     public void onRender3D(MatrixStack stack) {
+        if (ThunderHack.LOW_PERFORMANCE_MODE) return;
         if (positions.isEmpty()) return;
 
         for (BoxWithColor pwc : positions) {

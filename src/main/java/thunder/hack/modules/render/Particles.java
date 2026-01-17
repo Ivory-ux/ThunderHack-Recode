@@ -125,8 +125,6 @@ public class Particles extends Module {
     }
 
     public class FireFly extends ParticleBase {
-        private final List<Trails.Trail> trails = new ArrayList<>();
-
 
         public FireFly(float posX, float posY, float posZ, float motionX, float motionY, float motionZ) {
             super(posX, posY, posZ, motionX, motionY, motionZ);
@@ -142,8 +140,6 @@ public class Particles extends Module {
             if (age < 0)
                 return true;
 
-            trails.removeIf(Trails.Trail::update);
-
             prevposX = posX;
             prevposY = posY;
             prevposZ = posZ;
@@ -151,8 +147,6 @@ public class Particles extends Module {
             posX += motionX;
             posY += motionY;
             posZ += motionZ;
-
-            trails.add(new Trails.Trail(new Vec3d(prevposX, prevposY, prevposZ), new Vec3d(posX, posY, posZ), lmode.getValue() == ColorMode.Sync ? HudEditor.getColor(age * 10) : color.getValue().getColorObject()));
 
             motionX *= 0.99f;
             motionY *= 0.99f;
@@ -164,24 +158,6 @@ public class Particles extends Module {
         @Override
         public void render(BufferBuilder bufferBuilder) {
             RenderSystem.setShaderTexture(0, firefly);
-            if (!trails.isEmpty()) {
-                Camera camera = mc.gameRenderer.getCamera();
-                for (Trails.Trail ctx : trails) {
-                    Vec3d pos = ctx.interpolate(1f);
-                    MatrixStack matrices = new MatrixStack();
-                    matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(camera.getPitch()));
-                    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(camera.getYaw() + 180.0F));
-                    matrices.translate(pos.x, pos.y, pos.z);
-                    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-camera.getYaw()));
-                    matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(camera.getPitch()));
-                    Matrix4f matrix = matrices.peek().getPositionMatrix();
-
-                    bufferBuilder.vertex(matrix, 0, -ffsize.getValue(), 0).texture(0f, 1f).color(Render2DEngine.injectAlpha(ctx.color(), (int) (255 * ((float) age / (float) maxAge) * ctx.animation(mc.getTickDelta()))).getRGB()).next();
-                    bufferBuilder.vertex(matrix, -ffsize.getValue(), -ffsize.getValue(), 0).texture(1f, 1f).color(Render2DEngine.injectAlpha(ctx.color(), (int) (255 * ((float) age / (float) maxAge) * ctx.animation(mc.getTickDelta()))).getRGB()).next();
-                    bufferBuilder.vertex(matrix, -ffsize.getValue(), 0, 0).texture(1f, 0).color(Render2DEngine.injectAlpha(ctx.color(), (int) (255 * ((float) age / (float) maxAge) * ctx.animation(mc.getTickDelta()))).getRGB()).next();
-                    bufferBuilder.vertex(matrix, 0, 0, 0).texture(0, 0).color(Render2DEngine.injectAlpha(ctx.color(), (int) (255 * ((float) age / (float) maxAge) * ctx.animation(mc.getTickDelta()))).getRGB()).next();
-                }
-            }
         }
     }
 

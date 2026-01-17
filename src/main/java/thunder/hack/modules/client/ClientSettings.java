@@ -12,6 +12,7 @@ public final class ClientSettings extends Module {
     public static Setting<Boolean> skullEmoji = new Setting<>("SkullEmoji", true);
     public static Setting<Boolean> debug = new Setting<>("Debug", false);
     public static Setting<Boolean> customBob = new Setting<>("CustomBob", true);
+    public static Setting<Boolean> lowPerformanceMode = new Setting<>("LowPerformanceMode", false);
     public static Setting<Language> language = new Setting<>("Language", Language.ENG);
     public static Setting<String> prefix = new Setting<>("Prefix", "@");
 

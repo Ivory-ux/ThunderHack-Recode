@@ -3,7 +3,6 @@ package thunder.hack.modules.combat;
 import meteordevelopment.orbit.EventHandler;
 import thunder.hack.events.impl.EventSync;
 import thunder.hack.modules.Module;
-import thunder.hack.modules.misc.FakePlayer;
 import thunder.hack.setting.Setting;
 import thunder.hack.utility.Timer;
 import thunder.hack.utility.math.MathUtility;
@@ -64,7 +63,6 @@ public final class AntiBot extends Module {
             }
         } else {
             if (!ent.getUuid().equals(UUID.nameUUIDFromBytes(("OfflinePlayer:" + ent.getName().getString()).getBytes(StandardCharsets.UTF_8))) && ent instanceof OtherClientPlayerEntity
-                    && (FakePlayer.fakePlayer == null || ent.getId() != FakePlayer.fakePlayer.getId())
                     && !ent.getName().getString().contains("-")) {
                 sendMessage(ent.getName().getString() + " is a bot!");
                 ++botsNumber;

@@ -13,7 +13,6 @@ import org.joml.Vector4d;
 import thunder.hack.events.impl.PacketEvent;
 import thunder.hack.gui.font.FontRenderers;
 import thunder.hack.modules.Module;
-import thunder.hack.modules.misc.FakePlayer;
 import thunder.hack.setting.Setting;
 import thunder.hack.setting.impl.ColorSetting;
 import thunder.hack.utility.render.Render2DEngine;
@@ -122,7 +121,6 @@ public class LogoutSpots extends Module {
     }
     private boolean isABot(PlayerEntity ent){
         if (!ent.getUuid().equals(UUID.nameUUIDFromBytes(("OfflinePlayer:" + ent.getName().getString()).getBytes(StandardCharsets.UTF_8))) && ent instanceof OtherClientPlayerEntity
-                && (FakePlayer.fakePlayer == null || ent.getId() != FakePlayer.fakePlayer.getId())
                 && !ent.getName().getString().contains("-")) {
             return  true;
         }

@@ -27,6 +27,10 @@ repositories {
 		name = "meteor-maven"
 		url = "https://maven.meteordev.org/releases"
 	}
+	maven {
+		name = "modrinth"
+		url = "https://api.modrinth.com/maven"
+	}
 	repositories {
 		maven {
 			name = 'Ladysnake Mods'

@@ -73,10 +73,7 @@ public abstract class MixinHandledScreen<T extends ScreenHandler> extends Screen
         for (int i1 = 0; i1 < mc.player.currentScreenHandler.slots.size(); ++i1) {
             Slot slot = mc.player.currentScreenHandler.slots.get(i1);
             if (isPointOverSlot(slot, mouseX, mouseY) && slot.isEnabled()) {
-                if (ModuleManager.itemScroller.isEnabled() && shit() && attack() && delayTimer.passedMs(ModuleManager.itemScroller.delay.getValue())) {
-                    this.onMouseClick(slot, slot.id, 0, SlotActionType.QUICK_MOVE);
-                    delayTimer.reset();
-                }
+                // Item scroller removed
             }
         }
     }

@@ -10,7 +10,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import thunder.hack.core.impl.ModuleManager;
 import thunder.hack.modules.combat.Aura;
-import thunder.hack.modules.misc.FakePlayer;
 import thunder.hack.utility.interfaces.IEntityLiving;
 import thunder.hack.utility.interfaces.IOtherClientPlayerEntity;
 import thunder.hack.utility.render.Render3DEngine;
@@ -28,11 +27,6 @@ public class MixinOtherClientPlayerEntity extends AbstractClientPlayerEntity imp
     }
 
     public void resolve(Aura.Resolver mode) {
-        if ((Object) this == FakePlayer.fakePlayer) {
-            backUpY = -999;
-            return;
-        }
-
         backUpX = getX();
         backUpY = getY();
         backUpZ = getZ();

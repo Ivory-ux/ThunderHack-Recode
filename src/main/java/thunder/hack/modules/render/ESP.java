@@ -21,6 +21,7 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.joml.Vector4d;
 import thunder.hack.ThunderHack;
+import thunder.hack.ThunderHack;
 import thunder.hack.gui.font.FontRenderers;
 import thunder.hack.injection.accesors.IBeaconBlockEntity;
 import thunder.hack.modules.Module;
@@ -85,6 +86,7 @@ public class ESP extends Module {
     private float dizorentAnimation = 0f;
 
     public void onRender3D(MatrixStack stack) {
+        if (ThunderHack.LOW_PERFORMANCE_MODE) return;
         if (lingeringPotions.getValue()) {
             for (Entity ent : mc.world.getEntities()) {
                 if (ent instanceof AreaEffectCloudEntity aece) {

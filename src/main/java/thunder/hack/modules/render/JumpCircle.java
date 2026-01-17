@@ -10,7 +10,6 @@ import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 import thunder.hack.modules.Module;
-import thunder.hack.modules.client.HudEditor;
 import thunder.hack.setting.Setting;
 import thunder.hack.utility.ThunderUtility;
 import thunder.hack.utility.Timer;
@@ -22,8 +21,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-import static thunder.hack.utility.render.Render2DEngine.applyOpacity;
-
 public class JumpCircle extends Module {
     public JumpCircle() {
         super("JumpCircle", Category.RENDER);
@@ -32,6 +29,8 @@ public class JumpCircle extends Module {
     private final Setting<Mode> mode = new Setting<>("Mode", Mode.Default);
     private final Setting<Boolean> easeOut = new Setting<>("EaseOut", true);
     private final Setting<Boolean> onlySelf = new Setting<>("OnlySelf", false);
+    private final Setting<Float> maxSize = new Setting<>("MaxSize", 2f, 0.5f, 5f);
+    private final Setting<Integer> duration = new Setting<>("Duration", 5000, 1000, 10000);
     private final List<Circle> circles = new ArrayList<>();
     private final List<PlayerEntity> cache = new CopyOnWriteArrayList<>();
     private Identifier custom;
@@ -66,7 +65,7 @@ public class JumpCircle extends Module {
             }
         });
 
-        circles.removeIf(c -> c.timer.passedMs(easeOut.getValue() ? 5000 : 6000));
+        circles.removeIf(c -> c.timer.passedMs(duration.getValue()));
     }
 
     public void onRender3D(MatrixStack stack) {
@@ -87,25 +86,27 @@ public class JumpCircle extends Module {
         bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
 
         for (Circle c : circles) {
-            float colorAnim = (float) (c.timer.getPassedTimeMs()) / 6000f;
-            float sizeAnim = 1f - (float) Math.pow(1 - ((c.timer.getPassedTimeMs() * (easeOut.getValue() ? 2f : 1f)) / 5000f), 4);
+            float sizeAnim = 1f - (float) Math.pow(1 - ((c.timer.getPassedTimeMs() * (easeOut.getValue() ? 2f : 1f)) / duration.getValue()), 4);
 
             stack.push();
             stack.translate(c.pos().x - mc.getEntityRenderDispatcher().camera.getPos().getX(), c.pos().y - mc.getEntityRenderDispatcher().camera.getPos().getY(), c.pos().z - mc.getEntityRenderDispatcher().camera.getPos().getZ());
             stack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90));
             stack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(sizeAnim * 1000));
-            float scale = sizeAnim * 2f;
+            float scale = sizeAnim * maxSize.getValue();
             Matrix4f matrix = stack.peek().getPositionMatrix();
 
-            bufferBuilder.vertex(matrix, -sizeAnim, -sizeAnim + scale, 0).texture(0, 1).color(applyOpacity(HudEditor.getColor(270), 1f - colorAnim).getRGB()).next();
-            bufferBuilder.vertex(matrix, -sizeAnim + scale, -sizeAnim + scale, 0).texture(1, 1).color(applyOpacity(HudEditor.getColor(0), 1f - colorAnim).getRGB()).next();
-            bufferBuilder.vertex(matrix, -sizeAnim + scale, -sizeAnim, 0).texture(1, 0).color(applyOpacity(HudEditor.getColor(180), 1f - colorAnim).getRGB()).next();
-            bufferBuilder.vertex(matrix, -sizeAnim, -sizeAnim, 0).texture(0, 0).color(applyOpacity(HudEditor.getColor(90), 1f - colorAnim).getRGB()).next();
+            int color = 0xFFFFFFFF; // White color
+
+            bufferBuilder.vertex(matrix, -scale, -scale + scale, 0).texture(0, 1).color(color).next();
+            bufferBuilder.vertex(matrix, -scale + scale, -scale + scale, 0).texture(1, 1).color(color).next();
+            bufferBuilder.vertex(matrix, -scale + scale, -scale, 0).texture(1, 0).color(color).next();
+            bufferBuilder.vertex(matrix, -scale, -scale, 0).texture(0, 0).color(color).next();
 
             stack.pop();
         }
 
         BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
+
         RenderSystem.disableBlend();
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
         RenderSystem.enableDepthTest();

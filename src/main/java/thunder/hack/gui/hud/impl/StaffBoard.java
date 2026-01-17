@@ -131,9 +131,6 @@ public class StaffBoard extends HudElement {
         for (String player : all) {
             String a = player.split(":")[0] + " " + (player.split(":")[1].equalsIgnoreCase("vanish") ? Formatting.RED + "SPEC" : player.split(":")[1].equalsIgnoreCase("gm3") ? Formatting.RED + "SPEC " + Formatting.YELLOW + "(GM3)" : Formatting.GREEN + "Z");
 
-            if (a.contains("SPEC") && ModuleManager.autoLeave.isEnabled())
-                ModuleManager.autoLeave.onStaff();
-
             FontRenderers.sf_bold_mini.drawString(context.getMatrices(), a, getPosX() + 5, getPosY() + 18 + y_offset, -1);
             y_offset += 11;
         }

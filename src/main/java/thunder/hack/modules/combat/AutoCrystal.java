@@ -352,6 +352,7 @@ public class AutoCrystal extends Module {
 
     @Override
     public void onRender3D(MatrixStack stack) {
+        if (ThunderHack.LOW_PERFORMANCE_MODE) return;
         deadManager.update(remove.getValue() == Remove.ON, removeDelay.getValue());
 
         if (render.getValue()) {
@@ -448,22 +449,16 @@ public class AutoCrystal extends Module {
         if (ModuleManager.surround.isEnabled() && !ModuleManager.surround.inactivityTimer.passedMs(500) && surround.getValue())
             return true;
 
-        if (ModuleManager.middleClick.isEnabled() && mc.options.pickItemKey.isPressed() && middleClick.getValue())
-            return true;
-
         if (ModuleManager.autoTrap.isEnabled() && !ModuleManager.surround.inactivityTimer.passedMs(500))
             return true;
 
         if (ModuleManager.blocker.isEnabled() && !ModuleManager.surround.inactivityTimer.passedMs(500))
             return true;
 
-        if (ModuleManager.holeFill.isEnabled() && !HoleFill.inactivityTimer.passedMs(500))
-            return true;
-
         if (ModuleManager.aura.isEnabled() && aura.getValue())
             return true;
 
-        return ModuleManager.pistonAura.isEnabled() && pistonAura.getValue();
+        return false;
     }
 
     public void attackCrystal(EndCrystalEntity crystal) {

@@ -41,13 +41,8 @@ public abstract class MixinWorldRenderer {
 
     @Redirect(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gl/PostEffectProcessor;render(F)V", ordinal = 0))
     private void replaceShaderHook(PostEffectProcessor instance, float tickDelta) {
-        ShaderManager.Shader shaders = ModuleManager.shaders.mode.getValue();
-        if (ModuleManager.shaders.isEnabled() && mc.world != null) {
-            if (ThunderHack.shaderManager.fullNullCheck()) return;
-            ThunderHack.shaderManager.setupShader(shaders, ThunderHack.shaderManager.getShaderOutline(shaders));
-        } else {
-            instance.render(tickDelta);
-        }
+        // Shaders module removed, render normally
+        instance.render(tickDelta);
     }
 
     @Inject(method = "renderWeather", at = @At("HEAD"), cancellable = true)

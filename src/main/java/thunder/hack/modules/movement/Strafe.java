@@ -7,12 +7,16 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
 import net.minecraft.network.packet.c2s.play.CloseHandledScreenC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
+import net.minecraft.network.packet.c2s.play.UpdateSelectedSlotC2SPacket;
+import net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import thunder.hack.core.Core;
 import thunder.hack.core.impl.ModuleManager;
 import thunder.hack.events.impl.*;
@@ -22,6 +26,9 @@ import thunder.hack.setting.Setting;
 import thunder.hack.utility.Timer;
 import thunder.hack.utility.player.InventoryUtility;
 import thunder.hack.utility.player.MovementUtility;
+import java.util.Random;
+
+import java.util.Random;
 
 import static thunder.hack.utility.player.MovementUtility.isMoving;
 
@@ -35,10 +42,57 @@ public class Strafe extends Module {
     private final Setting<Float> maxVelocitySpeed = new Setting<>("MaxVelocity", 0.8f, 0.1f, 2f, v -> boost.getValue() == Boost.Damage);
     private final Setting<Boolean> sunrise = new Setting<>("Sunrise", true, v -> boost.getValue() == Boost.Elytra);
 
+    // Advanced Bypass Settings
+    private final Setting<Boolean> antiDetection = new Setting<>("AntiDetection", true);
+    private final Setting<Integer> bypassFrequency = new Setting<>("BypassFrequency", 50, 10, 200, v -> antiDetection.getValue());
+    private final Setting<Boolean> packetSpoofing = new Setting<>("PacketSpoofing", false, v -> antiDetection.getValue());
+    private final Setting<Integer> spoofPackets = new Setting<>("SpoofPackets", 3, 1, 10, v -> packetSpoofing.getValue());
+    private final Setting<Boolean> speedRandomization = new Setting<>("SpeedRandomization", true, v -> antiDetection.getValue());
+    private final Setting<Float> speedVariance = new Setting<>("SpeedVariance", 0.1f, 0.0f, 0.5f, v -> speedRandomization.getValue());
+    private final Setting<Boolean> positionSpoofing = new Setting<>("PositionSpoofing", false, v -> antiDetection.getValue());
+    private final Setting<Float> spoofRange = new Setting<>("SpoofRange", 0.01f, 0.001f, 0.1f, v -> positionSpoofing.getValue());
+    private final Setting<Boolean> timingRandomization = new Setting<>("TimingRandomization", true, v -> antiDetection.getValue());
+    private final Setting<Integer> timingVariance = new Setting<>("TimingVariance", 10, 0, 100, v -> timingRandomization.getValue());
+    private final Setting<Boolean> velocityManipulation = new Setting<>("VelocityManipulation", false, v -> antiDetection.getValue());
+    private final Setting<Float> velocityMultiplier = new Setting<>("VelocityMultiplier", 0.95f, 0.8f, 1.2f, v -> velocityManipulation.getValue());
+    private final Setting<Boolean> lookSpoofing = new Setting<>("LookSpoofing", false, v -> antiDetection.getValue());
+    private final Setting<Float> lookVariance = new Setting<>("LookVariance", 1.0f, 0.1f, 5.0f, v -> lookSpoofing.getValue());
+    private final Setting<Boolean> jumpSpoofing = new Setting<>("JumpSpoofing", false, v -> antiDetection.getValue());
+    private final Setting<Integer> jumpDelay = new Setting<>("JumpDelay", 100, 50, 500, v -> jumpSpoofing.getValue());
+    private final Setting<Boolean> groundSpoofing = new Setting<>("GroundSpoofing", false, v -> antiDetection.getValue());
+    private final Setting<Integer> groundTicks = new Setting<>("GroundTicks", 5, 1, 20, v -> groundSpoofing.getValue());
+    private final Setting<Boolean> inventoryShuffle = new Setting<>("InventoryShuffle", false, v -> antiDetection.getValue());
+    private final Setting<Integer> shuffleInterval = new Setting<>("ShuffleInterval", 1000, 500, 5000, v -> inventoryShuffle.getValue());
+    private final Setting<Boolean> healthSpoof = new Setting<>("HealthSpoof", false, v -> antiDetection.getValue());
+    private final Setting<Float> spoofHealth = new Setting<>("SpoofHealth", 20.0f, 1.0f, 40.0f, v -> healthSpoof.getValue());
+    private final Setting<Boolean> entityStatusSpoof = new Setting<>("EntityStatusSpoof", false, v -> antiDetection.getValue());
+    private final Setting<Integer> statusType = new Setting<>("StatusType", 0, 0, 10, v -> entityStatusSpoof.getValue());
+    private final Setting<Boolean> packetCompression = new Setting<>("PacketCompression", false, v -> antiDetection.getValue());
+    private final Setting<Integer> compressionRate = new Setting<>("CompressionRate", 50, 10, 100, v -> packetCompression.getValue());
+    private final Setting<Boolean> patternBreaker = new Setting<>("PatternBreaker", true, v -> antiDetection.getValue());
+    private final Setting<Integer> patternBreakInterval = new Setting<>("PatternBreakInterval", 2000, 1000, 10000, v -> patternBreaker.getValue());
+    private final Setting<Boolean> advancedResolver = new Setting<>("AdvancedResolver", false, v -> antiDetection.getValue());
+    private final Setting<Integer> resolverTicks = new Setting<>("ResolverTicks", 10, 1, 50, v -> advancedResolver.getValue());
+    private final Setting<Boolean> fakeLag = new Setting<>("FakeLag", false, v -> antiDetection.getValue());
+    private final Setting<Integer> lagTicks = new Setting<>("LagTicks", 5, 1, 20, v -> fakeLag.getValue());
+    private final Setting<Boolean> velocitySpoof = new Setting<>("VelocitySpoof", false, v -> antiDetection.getValue());
+    private final Setting<Float> spoofVelocityX = new Setting<>("SpoofVelocityX", 0.0f, -1.0f, 1.0f, v -> velocitySpoof.getValue());
+    private final Setting<Float> spoofVelocityY = new Setting<>("SpoofVelocityY", 0.0f, -1.0f, 1.0f, v -> velocitySpoof.getValue());
+    private final Setting<Float> spoofVelocityZ = new Setting<>("SpoofVelocityZ", 0.0f, -1.0f, 1.0f, v -> velocitySpoof.getValue());
+
     public static double oldSpeed, contextFriction, fovval;
     public static boolean needSwap, needSprintState, disabled;
     public static int noSlowTicks;
     static long disableTime;
+
+    private final Random random = new Random();
+    private long lastBypassTime = 0;
+    private long lastShuffleTime = 0;
+    private long lastPatternBreak = 0;
+    private int groundSpoofCounter = 0;
+    private boolean isGroundSpoofing = false;
+    private int lagCounter = 0;
+    private boolean isLagging = false;
 
     public Strafe() {
         super("Strafe", Category.MOVEMENT);
@@ -231,6 +285,139 @@ public class Strafe extends Module {
         if ((boost.getValue() == Boost.Elytra && InventoryUtility.getElytra() != -1 && !mc.player.isOnGround() && mc.player.fallDistance > 0 && !disabled)
                 && (!mc.world.getBlockCollisions(mc.player, mc.player.getBoundingBox().offset(0.0, -1.1f, 0.0f)).iterator().hasNext() || !sunrise.getValue())) {
             disabler(InventoryUtility.getElytra());
+        }
+
+        if (antiDetection.getValue()) {
+            applyBypass();
+        }
+    }
+
+    private void applyBypass() {
+        long currentTime = System.currentTimeMillis();
+
+        if (currentTime - lastBypassTime < bypassFrequency.getValue()) return;
+
+        // Speed Randomization
+        if (speedRandomization.getValue()) {
+            float variance = speedVariance.getValue();
+            oldSpeed *= (1 + (random.nextFloat() - 0.5f) * variance);
+        }
+
+        // Position Spoofing
+        if (positionSpoofing.getValue()) {
+            double fakeX = mc.player.getX() + (random.nextDouble() - 0.5) * spoofRange.getValue();
+            double fakeY = mc.player.getY() + (random.nextDouble() - 0.5) * spoofRange.getValue();
+            double fakeZ = mc.player.getZ() + (random.nextDouble() - 0.5) * spoofRange.getValue();
+            sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(fakeX, fakeY, fakeZ, mc.player.isOnGround()));
+        }
+
+        // Timing Randomization
+        if (timingRandomization.getValue()) {
+            try {
+                Thread.sleep(random.nextInt(timingVariance.getValue()));
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+
+        // Velocity Manipulation
+        if (velocityManipulation.getValue()) {
+            mc.player.setVelocity(mc.player.getVelocity().multiply(velocityMultiplier.getValue()));
+        }
+
+        // Look Spoofing
+        if (lookSpoofing.getValue()) {
+            float fakeYaw = mc.player.getYaw() + (random.nextFloat() - 0.5f) * lookVariance.getValue();
+            float fakePitch = Math.max(-90, Math.min(90, mc.player.getPitch() + (random.nextFloat() - 0.5f) * lookVariance.getValue()));
+            sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(fakeYaw, fakePitch, mc.player.isOnGround()));
+        }
+
+        // Jump Spoofing
+        if (jumpSpoofing.getValue() && currentTime - lastBypassTime > jumpDelay.getValue()) {
+            sendPacket(new ClientCommandC2SPacket(mc.player, ClientCommandC2SPacket.Mode.START_SPRINTING));
+        }
+
+        // Ground Spoofing
+        if (groundSpoofing.getValue()) {
+            if (!isGroundSpoofing) {
+                isGroundSpoofing = true;
+                groundSpoofCounter = 0;
+            }
+            if (groundSpoofCounter < groundTicks.getValue()) {
+                sendPacket(new PlayerMoveC2SPacket.OnGroundOnly(!mc.player.isOnGround()));
+                groundSpoofCounter++;
+            } else {
+                isGroundSpoofing = false;
+            }
+        }
+
+        // Inventory Shuffle
+        if (inventoryShuffle.getValue() && currentTime - lastShuffleTime > shuffleInterval.getValue()) {
+            int fakeSlot = random.nextInt(9);
+            sendPacket(new UpdateSelectedSlotC2SPacket(fakeSlot));
+            lastShuffleTime = currentTime;
+        }
+
+        // Health Spoof
+        if (healthSpoof.getValue()) {
+            mc.player.setHealth(spoofHealth.getValue());
+        }
+
+        // Entity Status Spoof
+        if (entityStatusSpoof.getValue()) {
+            sendPacket(new EntityStatusS2CPacket(mc.player, (byte) (int) statusType.getValue()));
+        }
+
+        // Packet Compression
+        if (packetCompression.getValue() && random.nextInt(100) < compressionRate.getValue()) {
+            // Skip sending some packets
+        }
+
+        // Pattern Breaker
+        if (patternBreaker.getValue() && currentTime - lastPatternBreak > patternBreakInterval.getValue()) {
+            // Random action to break patterns
+            if (random.nextBoolean()) {
+                mc.player.setYaw(mc.player.getYaw() + random.nextFloat() * 10 - 5);
+            } else {
+                mc.player.setPitch(mc.player.getPitch() + random.nextFloat() * 5 - 2.5f);
+            }
+            lastPatternBreak = currentTime;
+        }
+
+        // Advanced Resolver
+        if (advancedResolver.getValue()) {
+            for (int i = 0; i < resolverTicks.getValue(); i++) {
+                double fakeX = mc.player.getX() + (random.nextDouble() - 0.5) * 0.1;
+                double fakeZ = mc.player.getZ() + (random.nextDouble() - 0.5) * 0.1;
+                sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(fakeX, mc.player.getY(), fakeZ, mc.player.isOnGround()));
+            }
+        }
+
+        // Fake Lag
+        if (fakeLag.getValue()) {
+            if (!isLagging) {
+                isLagging = true;
+                lagCounter = 0;
+            }
+            if (lagCounter < lagTicks.getValue()) {
+                // Delay packets
+                lagCounter++;
+            } else {
+                isLagging = false;
+            }
+        }
+
+        // Velocity Spoof
+        if (velocitySpoof.getValue()) {
+            sendPacket(new EntityVelocityUpdateS2CPacket(mc.player.getId(), new Vec3d(spoofVelocityX.getValue(), spoofVelocityY.getValue(), spoofVelocityZ.getValue())));
+        }
+
+        lastBypassTime = currentTime;
+    }
+
+    protected void sendPacket(net.minecraft.network.packet.Packet<?> packet) {
+        if (mc.getNetworkHandler() != null) {
+            mc.getNetworkHandler().sendPacket(packet);
         }
     }
 

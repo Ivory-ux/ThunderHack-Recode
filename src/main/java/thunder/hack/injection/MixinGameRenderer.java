@@ -33,7 +33,6 @@ import thunder.hack.core.impl.ModuleManager;
 import thunder.hack.modules.client.ClientSettings;
 import thunder.hack.modules.combat.Aura;
 import thunder.hack.modules.player.NoEntityTrace;
-import thunder.hack.modules.render.NoBob;
 import thunder.hack.utility.math.FrameRateCounter;
 import thunder.hack.utility.render.BlockAnimationUtility;
 import thunder.hack.utility.render.Render3DEngine;
@@ -147,11 +146,6 @@ public abstract class MixinGameRenderer {
 
     @Inject(method = "bobView", at = @At("HEAD"), cancellable = true)
     private void bobViewHook(MatrixStack matrices, float tickDelta, CallbackInfo ci) {
-        if(ModuleManager.noBob.isEnabled()) {
-            ModuleManager.noBob.bobView(matrices, tickDelta);
-            ci.cancel();
-            return;
-        }
         if (ClientSettings.customBob.getValue()) {
             ThunderHack.core.bobView(matrices, tickDelta);
             ci.cancel();

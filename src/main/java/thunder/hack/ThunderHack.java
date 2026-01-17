@@ -35,6 +35,7 @@ public class ThunderHack implements ModInitializer {
     public static long initTime;
     public static KeyListening currentKeyListener;
     public static String[] contributors = new String[16];
+    public static boolean LOW_PERFORMANCE_MODE = false; // Para optimizar en dispositivos móviles/emuladores
 
     /*-----------------    Managers  ---------------------*/
     public static NotificationManager notificationManager = new NotificationManager();
@@ -77,26 +78,37 @@ public class ThunderHack implements ModInitializer {
         FriendManager.loadFriends();
         configManager.load(configManager.getCurrentConfig());
         moduleManager.onLoad();
-        configManager.loadChestStealer();
         configManager.loadInvCleaner();
         configManager.loadSearch();
-        configManager.loadNuker();
+
+        LOW_PERFORMANCE_MODE = thunder.hack.modules.client.ClientSettings.lowPerformanceMode.getValue();
+
+        // Detect Pojav/Android and enable low performance mode
+        String vendor = System.getProperty("java.vendor", "").toLowerCase();
+        String os = System.getProperty("os.name", "").toLowerCase();
+        if (vendor.contains("android") || os.contains("android") || vendor.contains("pojav") || System.getenv("POJAV") != null) {
+            LOW_PERFORMANCE_MODE = true;
+        }
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             FriendManager.saveFriends();
             configManager.save(configManager.getCurrentConfig());
             wayPointManager.saveWayPoints();
             macroManager.saveMacro();
-            configManager.saveChestStealer();
             configManager.saveSearch();
-            configManager.saveNuker();
             configManager.saveInvCleaner();
         }));
 
         macroManager.onLoad();
         wayPointManager.onLoad();
 
-        Render2DEngine.initShaders();
+        if (!LOW_PERFORMANCE_MODE) {
+            try {
+                Render2DEngine.initShaders();
+            } catch (Exception e) {
+                LogUtils.getLogger().error("Failed to init shaders: " + e.getMessage());
+            }
+        }
 
         soundManager.registerSounds();
         syncVersion();

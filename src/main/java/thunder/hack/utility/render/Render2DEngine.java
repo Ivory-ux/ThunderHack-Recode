@@ -657,6 +657,7 @@ public class Render2DEngine {
     }
 
     public static void drawMainMenuShader(MatrixStack matrices, float x, float y, float width, float height) {
+        if (MAIN_MENU_PROGRAM == null) return;
         preShaderDraw(matrices, x, y, width, height);
         MAIN_MENU_PROGRAM.setParameters(x, y, width, height);
         MAIN_MENU_PROGRAM.use();
